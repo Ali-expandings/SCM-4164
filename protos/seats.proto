@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package seats.v1;
+
+option csharp_namespace = "Seats.V1";
+
+// Contract between the Enrolment service (client) and the Seats service (server).
+// A reservation_id is always the enrolment (transaction) ID that owns the seats.
+service Seats {
+  // Read the capacity and the remaining seats of one course.
+  rpc GetAvailability (AvailabilityRequest) returns (AvailabilityReply);
+
+  // Take seats for a new enrolment.
+  rpc Reserve (ReserveRequest) returns (ReserveReply);
+
+  // Change an existing reservation: another number of seats, another course, or both.
+  rpc Adjust (AdjustRequest) returns (AdjustReply);
+
+  // Give the seats back. A reservation can be released only once.
+  rpc Release (ReleaseRequest) returns (ReleaseReply);
+
+  // Restore the initial data.
+  rpc Reset (ResetRequest) returns (ResetReply);
+}
+
+message AvailabilityRequest {
+  string resource_id = 1;
+}
+
+message AvailabilityReply {
+  string resource_id = 1;
+  int32 capacity = 2;
+  int32 remaining = 3;
+}
+
+message ReserveRequest {
+  string reservation_id = 1;
+  string resource_id = 2;
+  int32 seats = 3;
+}
+
+message ReserveReply {
+  int32 remaining = 1;
+}
+
+message AdjustRequest {
+  string reservation_id = 1;
+  string resource_id = 2; // course after the change
+  int32 seats = 3;        // total seats after the change, not the difference
+}
+
+message AdjustReply {
+  int32 remaining = 1;                   // seats left on the course after the change
+  int32 previous_resource_remaining = 2; // seats left on the old course (same value if it did not move)
+}
+
+message ReleaseRequest {
+  string reservation_id = 1;
+}
+
+message ReleaseReply {
+  int32 remaining = 1;
+}
+
+message ResetRequest {}
+
+message ResetReply {}

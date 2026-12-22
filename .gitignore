@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+.DS_Store
+*.user
+TestResults/
+
+# Secrets are supplied at runtime and never committed
+.env
+.env.*
+*.pem
+*.key

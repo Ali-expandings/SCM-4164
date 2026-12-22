@@ -1,0 +1,9 @@
+**/bin
+**/obj
+.git
+.env
+.env.*
+docs
+evidence
+k8s
+tests

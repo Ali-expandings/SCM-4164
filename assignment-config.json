@@ -1,0 +1,11 @@
+{
+  "assignmentNumber": 4164,
+  "project": "Training: Enrolment / Seat capacity",
+  "namespace": "scm-4164",
+  "resources": [
+    { "id": "4164-R1", "capacity": 4184 },
+    { "id": "4164-R2", "capacity": 4189 },
+    { "id": "4164-R3", "capacity": 4194 }
+  ],
+  "maxSeatsPerEnrolment": 5
+}
