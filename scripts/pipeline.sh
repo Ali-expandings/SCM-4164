@@ -57,7 +57,7 @@ stage_deploy() {
 }
 
 stage_smoke() {
-  REST_PORT=18080 SOAP_PORT=18081 GRPC_PORT=15001 "$ROOT/scripts/port-forward.sh" > /dev/null &
+  REST_PORT=18080 SOAP_PORT=18081 GRPC_PORT=15001 "$ROOT/scripts/port-forward.sh" > /dev/null 2>&1 &
   FORWARD=$!
   for _ in $(seq 1 50); do curl -s http://localhost:18080/health > /dev/null && break; sleep 0.2; done
   if [ -z "${JWT_KEY:-}" ]; then . "$ROOT/.env"; fi
@@ -87,6 +87,7 @@ main() {
     echo; echo "=== STAGE: $STAGE ==="
     "stage_$STAGE"
   done
+  exit 0 # the bash 3.2 of macOS runs "finish" here only after an explicit exit
 }
 
 mkdir -p "$(dirname "$LOG")"
