@@ -1,0 +1,38 @@
+.env already exists, keeping it.
+LABEL: 07-websocket | SCM-4164 | version 1.0.17-16004cb | 2026-12-22 23:55:09 | Darwin 24.6.0 arm64
+
+===== WebSocket: one open connection =====
+
+# Reset to the initial data
+POST /api/admin/reset 
+HTTP 204 
+
+# Handshake without a token
+23:55:13 handshake refused: The server returned status code '401' when status code '101' was expected.
+
+# REST create
+POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
+HTTP 201 {"id":"ENR-cb2c2feb","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# REST update
+PUT /api/enrolments/ENR-cb2c2feb {"teamId":"TEAM-A","resourceId":"4164-R1","seats":2}
+HTTP 200 {"id":"ENR-cb2c2feb","teamId":"TEAM-A","resourceId":"4164-R1","seats":2,"status":"Active"}
+
+# REST cancel
+DELETE /api/enrolments/ENR-cb2c2feb 
+HTTP 204 
+
+# What the console client printed (4164-R9 does not exist: validation error)
+23:55:13 connected to ws://localhost:8080/ws/seats
+23:55:13 --> {"action":"subscribe","resourceId":"4164-R9"}
+23:55:13 --> {"action":"subscribe","resourceId":"4164-R1"}
+23:55:14 <-- {"type":"error","code":"RESOURCE_NOT_FOUND","message":"Resource \u00274164-R9\u0027 does not exist."}
+23:55:14 <-- {"type":"ack","action":"subscribe","resourceId":"4164-R1","remaining":4184}
+23:55:14 <-- {"type":"event","eventType":"ENROLMENT_CREATED","transactionId":"ENR-cb2c2feb","resourceId":"4164-R1","remaining":4181}
+23:55:14 <-- {"type":"event","eventType":"ENROLMENT_UPDATED","transactionId":"ENR-cb2c2feb","resourceId":"4164-R1","remaining":4182}
+23:55:14 <-- {"type":"event","eventType":"ENROLMENT_CANCELLED","transactionId":"ENR-cb2c2feb","resourceId":"4164-R1","remaining":4184}
+scripts/demo-api.sh: line 89: 60254 Terminated: 15          TOKEN="$USER_TOKEN" WS_URL="$ws_url" $watch 4164-R9 4164-R1 > "$tmp/ws" 2>&1
+
+ALL ANSWERS AS EXPECTED (websocket)
+
+STEP PASSED: 07-websocket

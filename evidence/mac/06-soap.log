@@ -1,0 +1,31 @@
+.env already exists, keeping it.
+LABEL: 06-soap | SCM-4164 | version 1.0.17-16004cb | 2026-12-22 23:55:08 | Darwin 24.6.0 arm64
+
+===== SOAP 1.1: response after a REST transaction, and a Fault =====
+
+# Reset to the initial data
+POST /api/admin/reset 
+HTTP 204 
+
+# Before: 4184 seats
+POST /soap/availability  (file clients/soap/get-availability.xml)
+HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm-4164/seats"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><ResourceId>4164-R1</ResourceId><Capacity>4184</Capacity><Remaining>4184</Remaining></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+
+# REST takes 3 seats
+POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
+HTTP 201 {"id":"ENR-d2f352e8","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# After: 4181 seats
+POST /soap/availability  (file clients/soap/get-availability.xml)
+HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm-4164/seats"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><ResourceId>4164-R1</ResourceId><Capacity>4184</Capacity><Remaining>4181</Remaining></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+
+# Invalid resource ID: SOAP Fault
+POST /soap/availability  (file clients/soap/invalid-resource.xml)
+HTTP 500
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><s:Fault><faultcode>s:Client</faultcode><faultstring>Resource '4164-R9' does not exist.</faultstring><detail><AvailabilityFault xmlns="http://scm-4164/seats" xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Code>RESOURCE_NOT_FOUND</Code><ResourceId>4164-R9</ResourceId></AvailabilityFault></detail></s:Fault></s:Body></s:Envelope>
+
+ALL ANSWERS AS EXPECTED (soap)
+
+STEP PASSED: 06-soap

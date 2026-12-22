@@ -1,0 +1,56 @@
+.env already exists, keeping it.
+LABEL: 05-security | SCM-4164 | version 1.0.17-16004cb | 2026-12-22 23:55:07 | Darwin 24.6.0 arm64
+
+===== Security: JWT and roles =====
+
+# Reset to the initial data
+POST /api/admin/reset 
+HTTP 204 
+
+# Valid user token can create
+POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
+HTTP 201 {"id":"ENR-c1c5831c","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# Valid user token can read
+GET /api/enrolments/ENR-c1c5831c 
+HTTP 200 {"id":"ENR-c1c5831c","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# User token cannot PUT
+PUT /api/enrolments/ENR-c1c5831c {"teamId":"TEAM-A","resourceId":"4164-R1","seats":1}
+HTTP 403 
+
+# User token cannot DELETE
+DELETE /api/enrolments/ENR-c1c5831c 
+HTTP 403 
+
+# Missing token
+GET /api/enrolments/ENR-c1c5831c 
+HTTP 401 
+
+# Wrong signature
+GET /api/enrolments/ENR-c1c5831c 
+HTTP 401 
+
+# Expired token
+GET /api/enrolments/ENR-c1c5831c 
+HTTP 401 
+
+# Wrong issuer
+GET /api/enrolments/ENR-c1c5831c 
+HTTP 401 
+
+# Wrong audience
+GET /api/enrolments/ENR-c1c5831c 
+HTTP 401 
+
+# Admin token can PUT
+PUT /api/enrolments/ENR-c1c5831c {"teamId":"TEAM-A","resourceId":"4164-R1","seats":1}
+HTTP 200 {"id":"ENR-c1c5831c","teamId":"TEAM-A","resourceId":"4164-R1","seats":1,"status":"Active"}
+
+# Admin token can DELETE
+DELETE /api/enrolments/ENR-c1c5831c 
+HTTP 204 
+
+ALL ANSWERS AS EXPECTED (security)
+
+STEP PASSED: 05-security
