@@ -1,0 +1,163 @@
+LABEL: REST, security, SOAP and WebSocket against the running services | SCM-4164 | version 1.0.12-7b063aa | 2026-12-22 07:05:43 UTC | Linux build server, not the demo computer
+
+===== REST: CRUD, validation, business rule =====
+
+# Reset to the initial data
+POST /api/admin/reset 
+HTTP 204 
+
+# Create
+POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
+HTTP 201 {"id":"ENR-05918766","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# Read by ID
+GET /api/enrolments/ENR-05918766 
+HTTP 200 {"id":"ENR-05918766","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# Update to exactly 5 seats, the limit
+PUT /api/enrolments/ENR-05918766 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":5}
+HTTP 200 {"id":"ENR-05918766","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
+
+# Update to one seat over the limit
+PUT /api/enrolments/ENR-05918766 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":6}
+HTTP 422 {"code":"SEAT_LIMIT_EXCEEDED","message":"An enrolment can have at most 5 seats."}
+
+# Create with one seat over the limit
+POST /api/enrolments {"teamId":"TEAM-B","resourceId":"4164-R1","seats":6}
+HTTP 422 {"code":"SEAT_LIMIT_EXCEEDED","message":"An enrolment can have at most 5 seats."}
+
+# Same team, same course again
+POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":1}
+HTTP 409 {"code":"DUPLICATE_ENROLMENT","message":"Team 'TEAM-A' already has an active enrolment on course '4164-R1'."}
+
+# 0 seats is not valid
+POST /api/enrolments {"teamId":"TEAM-B","resourceId":"4164-R1","seats":0}
+HTTP 400 {"code":"INVALID_REQUEST","message":"seats must be at least 1."}
+
+# Unknown course
+POST /api/enrolments {"teamId":"TEAM-B","resourceId":"4164-R9","seats":1}
+HTTP 404 {"code":"RESOURCE_NOT_FOUND","message":"Resource '4164-R9' does not exist."}
+
+# After all the refused requests it still has 5 seats
+GET /api/enrolments/ENR-05918766 
+HTTP 200 {"id":"ENR-05918766","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
+
+# Cancel
+DELETE /api/enrolments/ENR-05918766 
+HTTP 204 
+
+# Cancel again: seats are not released twice
+DELETE /api/enrolments/ENR-05918766 
+HTTP 409 {"code":"ENROLMENT_CANCELLED","message":"Enrolment 'ENR-05918766' is already cancelled."}
+
+# Unknown enrolment
+GET /api/enrolments/ENR-none 
+HTTP 404 {"code":"ENROLMENT_NOT_FOUND","message":"Enrolment 'ENR-none' does not exist."}
+
+===== Security: JWT and roles =====
+
+# Reset to the initial data
+POST /api/admin/reset 
+HTTP 204 
+
+# Valid user token can create
+POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
+HTTP 201 {"id":"ENR-755e7cf6","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# Valid user token can read
+GET /api/enrolments/ENR-755e7cf6 
+HTTP 200 {"id":"ENR-755e7cf6","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# User token cannot PUT
+PUT /api/enrolments/ENR-755e7cf6 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":1}
+HTTP 403 
+
+# User token cannot DELETE
+DELETE /api/enrolments/ENR-755e7cf6 
+HTTP 403 
+
+# Missing token
+GET /api/enrolments/ENR-755e7cf6 
+HTTP 401 
+
+# Wrong signature
+GET /api/enrolments/ENR-755e7cf6 
+HTTP 401 
+
+# Expired token
+GET /api/enrolments/ENR-755e7cf6 
+HTTP 401 
+
+# Wrong issuer
+GET /api/enrolments/ENR-755e7cf6 
+HTTP 401 
+
+# Wrong audience
+GET /api/enrolments/ENR-755e7cf6 
+HTTP 401 
+
+# Admin token can PUT
+PUT /api/enrolments/ENR-755e7cf6 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":1}
+HTTP 200 {"id":"ENR-755e7cf6","teamId":"TEAM-A","resourceId":"4164-R1","seats":1,"status":"Active"}
+
+# Admin token can DELETE
+DELETE /api/enrolments/ENR-755e7cf6 
+HTTP 204 
+
+===== SOAP 1.1: response after a REST transaction, and a Fault =====
+
+# Reset to the initial data
+POST /api/admin/reset 
+HTTP 204 
+
+# Before: 4184 seats
+POST /soap/availability  (file clients/soap/get-availability.xml)
+HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm-4164/seats"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><ResourceId>4164-R1</ResourceId><Capacity>4184</Capacity><Remaining>4184</Remaining></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+
+# REST takes 3 seats
+POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
+HTTP 201 {"id":"ENR-7c9ae98c","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# After: 4181 seats
+POST /soap/availability  (file clients/soap/get-availability.xml)
+HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm-4164/seats"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><ResourceId>4164-R1</ResourceId><Capacity>4184</Capacity><Remaining>4181</Remaining></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+
+# Invalid resource ID: SOAP Fault
+POST /soap/availability  (file clients/soap/invalid-resource.xml)
+HTTP 500
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><s:Fault><faultcode>s:Client</faultcode><faultstring>Resource '4164-R9' does not exist.</faultstring><detail><AvailabilityFault xmlns="http://scm-4164/seats" xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Code>RESOURCE_NOT_FOUND</Code><ResourceId>4164-R9</ResourceId></AvailabilityFault></detail></s:Fault></s:Body></s:Envelope>
+
+===== WebSocket: one open connection =====
+
+# Reset to the initial data
+POST /api/admin/reset 
+HTTP 204 
+
+# Handshake without a token
+07:06:04 handshake refused: The server returned status code '401' when status code '101' was expected.
+
+# REST create
+POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
+HTTP 201 {"id":"ENR-14c37449","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# REST update
+PUT /api/enrolments/ENR-14c37449 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":2}
+HTTP 200 {"id":"ENR-14c37449","teamId":"TEAM-A","resourceId":"4164-R1","seats":2,"status":"Active"}
+
+# REST cancel
+DELETE /api/enrolments/ENR-14c37449 
+HTTP 204 
+
+# What the console client printed (4164-R9 does not exist: validation error)
+07:06:05 connected to ws://localhost:8080/ws/seats
+07:06:05 --> {"action":"subscribe","resourceId":"4164-R9"}
+07:06:05 --> {"action":"subscribe","resourceId":"4164-R1"}
+07:06:05 <-- {"type":"error","code":"RESOURCE_NOT_FOUND","message":"Resource \u00274164-R9\u0027 does not exist."}
+07:06:05 <-- {"type":"ack","action":"subscribe","resourceId":"4164-R1","remaining":4184}
+07:06:05 <-- {"type":"event","eventType":"ENROLMENT_CREATED","transactionId":"ENR-14c37449","resourceId":"4164-R1","remaining":4181}
+07:06:05 <-- {"type":"event","eventType":"ENROLMENT_UPDATED","transactionId":"ENR-14c37449","resourceId":"4164-R1","remaining":4182}
+07:06:05 <-- {"type":"event","eventType":"ENROLMENT_CANCELLED","transactionId":"ENR-14c37449","resourceId":"4164-R1","remaining":4184}
+
+ALL ANSWERS AS EXPECTED (rest security soap websocket)
