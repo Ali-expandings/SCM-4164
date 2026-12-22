@@ -1,28 +1,28 @@
 .env already exists, keeping it.
-LABEL: 02-pipeline | SCM-4164 | version 1.0.17-16004cb | 2026-12-22 23:54:30 | Darwin 24.6.0 arm64
-Pipeline 1.0.17-16004cb | commit 16004cb43f2d3f7c6a34d0d8d837fb8e2ff979a3 | 2026-12-22T21:54:31Z | Darwin arm64
+LABEL: 02-pipeline | SCM-4164 | version 1.0.19-ca81b91 | 2026-12-22 23:58:58 | Darwin 24.6.0 arm64
+Pipeline 1.0.19-ca81b91 | commit ca81b91fe57573adad9a7425250f613dc6c7df96 | 2026-12-22T21:58:58Z | Darwin arm64
 Tools: dotnet 10.0.405 | Docker version 29.10.2, build 57d3ebd50e | kind version 0.33.0 | kubectl Client Version: v1.38.0
 Note: files that are not committed are NOT part of this run.
 
 === STAGE: test ===
   Determining projects to restore...
-  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.bSCx9oNtp4/src/EnrolmentService/EnrolmentService.csproj (in 275 ms).
-  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.bSCx9oNtp4/src/SeatsService/SeatsService.csproj (in 269 ms).
-  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.bSCx9oNtp4/tests/ScmTests/ScmTests.csproj (in 280 ms).
-  SeatsService -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.bSCx9oNtp4/src/SeatsService/bin/Debug/net10.0/SeatsService.dll
-  EnrolmentService -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.bSCx9oNtp4/src/EnrolmentService/bin/Debug/net10.0/EnrolmentService.dll
-  ScmTests -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.bSCx9oNtp4/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll
-Test run for /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.bSCx9oNtp4/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll (.NETCoreApp,Version=v10.0)
+  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.sbLlIZQdfY/src/SeatsService/SeatsService.csproj (in 257 ms).
+  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.sbLlIZQdfY/src/EnrolmentService/EnrolmentService.csproj (in 257 ms).
+  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.sbLlIZQdfY/tests/ScmTests/ScmTests.csproj (in 263 ms).
+  SeatsService -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.sbLlIZQdfY/src/SeatsService/bin/Debug/net10.0/SeatsService.dll
+  EnrolmentService -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.sbLlIZQdfY/src/EnrolmentService/bin/Debug/net10.0/EnrolmentService.dll
+  ScmTests -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.sbLlIZQdfY/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll
+Test run for /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.sbLlIZQdfY/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
 
-Passed!  - Failed:     0, Passed:    65, Skipped:     0, Total:    65, Duration: 8 s - ScmTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    65, Skipped:     0, Total:    65, Duration: 15 s - ScmTests.dll (net10.0)
 
 === STAGE: build ===
 DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
             Install the buildx component to build images with BuildKit:
             https://docs.docker.com/go/buildx/
 
-Sending build context to Docker daemon  110.1kB
+Sending build context to Docker daemon  110.6kB
 Step 1/14 : FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
  ---> 75e4e163eab3
 Step 2/14 : WORKDIR /repo
@@ -64,12 +64,12 @@ Step 14/14 : ENTRYPOINT ["dotnet", "SeatsService.dll"]
  ---> Using cache
  ---> c40fd78d0d83
 Successfully built c40fd78d0d83
-Successfully tagged seats-service-4164:1.0.17-16004cb
+Successfully tagged seats-service-4164:1.0.19-ca81b91
 DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
             Install the buildx component to build images with BuildKit:
             https://docs.docker.com/go/buildx/
 
-Sending build context to Docker daemon  110.1kB
+Sending build context to Docker daemon  110.6kB
 Step 1/14 : FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
  ---> 75e4e163eab3
 Step 2/14 : WORKDIR /repo
@@ -88,34 +88,38 @@ Step 6/14 : RUN dotnet restore src/EnrolmentService/EnrolmentService.csproj
  ---> Using cache
  ---> 56308c07224d
 Step 7/14 : COPY src/EnrolmentService/ src/EnrolmentService/
- ---> Using cache
- ---> 1fa7395b2468
+ ---> 20f51d3d5b74
 Step 8/14 : RUN dotnet publish src/EnrolmentService/EnrolmentService.csproj -c Release --no-restore -o /app
- ---> Using cache
- ---> 4b8b2da2481a
+ ---> Running in 5a1893b72cb7
+  EnrolmentService -> /repo/src/EnrolmentService/bin/Release/net10.0/EnrolmentService.dll
+  EnrolmentService -> /app/
+ ---> Removed intermediate container 5a1893b72cb7
+ ---> 3f96cb37243b
 Step 9/14 : FROM mcr.microsoft.com/dotnet/aspnet:10.0
  ---> 48d998547a4a
 Step 10/14 : WORKDIR /app
  ---> Using cache
  ---> f4d9a70366fe
 Step 11/14 : COPY --from=build /app .
- ---> Using cache
- ---> 21e08623a92b
+ ---> 0a3b248cb022
 Step 12/14 : USER $APP_UID
- ---> Using cache
- ---> 050e7dd822c8
+ ---> Running in 9cda17581762
+ ---> Removed intermediate container 9cda17581762
+ ---> a5925e91e55b
 Step 13/14 : EXPOSE 8080 8081
- ---> Using cache
- ---> e8ce541b569a
+ ---> Running in b3ffe1190286
+ ---> Removed intermediate container b3ffe1190286
+ ---> 98c876bf32f3
 Step 14/14 : ENTRYPOINT ["dotnet", "EnrolmentService.dll"]
- ---> Using cache
- ---> 55f8831d585a
-Successfully built 55f8831d585a
-Successfully tagged enrolment-service-4164:1.0.17-16004cb
+ ---> Running in c38ddf530c23
+ ---> Removed intermediate container c38ddf530c23
+ ---> 635add6b2036
+Successfully built 635add6b2036
+Successfully tagged enrolment-service-4164:1.0.19-ca81b91
 
 === STAGE: load ===
-Image: "seats-service-4164:1.0.17-16004cb" with ID "sha256:c40fd78d0d836be8981ee2292d75227130abaf0caba50baa85b4ebd4521556b3" not yet present on node "scm-4164-control-plane", loading...
-Image: "enrolment-service-4164:1.0.17-16004cb" with ID "sha256:55f8831d585a62c0c3b63f1d7a2e5f317e3f14553177d9dd3e2e2ce92732903f" not yet present on node "scm-4164-control-plane", loading...
+Image: "seats-service-4164:1.0.19-ca81b91" with ID "sha256:c40fd78d0d836be8981ee2292d75227130abaf0caba50baa85b4ebd4521556b3" not yet present on node "scm-4164-control-plane", loading...
+Image: "enrolment-service-4164:1.0.19-ca81b91" with ID "sha256:635add6b203608618f6084b7eabadb2391007f5b1eaf9ba201e77104b80aeb28" not yet present on node "scm-4164-control-plane", loading...
 
 === STAGE: deploy ===
 .env already exists, keeping it.
@@ -123,28 +127,30 @@ namespace/scm-4164 unchanged
 secret/enrolment-secret unchanged
 deployment.apps/seats-service configured
 service/seats-service unchanged
+Waiting for deployment "seats-service" rollout to finish: 0 out of 1 new replicas have been updated...
 Waiting for deployment "seats-service" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "seats-service" rollout to finish: 1 old replicas are pending termination...
 deployment "seats-service" successfully rolled out
 deployment.apps/enrolment-service configured
 service/enrolment-service unchanged
 service/enrolment-soap-internal unchanged
+Waiting for deployment "enrolment-service" rollout to finish: 0 out of 1 new replicas have been updated...
 Waiting for deployment "enrolment-service" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "enrolment-service" rollout to finish: 1 old replicas are pending termination...
 deployment "enrolment-service" successfully rolled out
-NAME                                READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS          IMAGES                                  SELECTOR
-deployment.apps/enrolment-service   1/1     1            1           8m3s   enrolment-service   enrolment-service-4164:1.0.17-16004cb   app=enrolment-service
-deployment.apps/seats-service       1/1     1            1           8m6s   seats-service       seats-service-4164:1.0.17-16004cb       app=seats-service
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS          IMAGES                                  SELECTOR
+deployment.apps/enrolment-service   1/1     1            1           13m   enrolment-service   enrolment-service-4164:1.0.19-ca81b91   app=enrolment-service
+deployment.apps/seats-service       1/1     1            1           13m   seats-service       seats-service-4164:1.0.19-ca81b91       app=seats-service
 
-NAME                              TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE    SELECTOR
-service/enrolment-service         ClusterIP   10.96.85.232   <none>        8080/TCP   8m3s   app=enrolment-service
-service/enrolment-soap-internal   ClusterIP   10.96.65.52    <none>        8081/TCP   8m3s   app=enrolment-service
-service/seats-service             ClusterIP   10.96.58.138   <none>        5001/TCP   8m6s   app=seats-service
+NAME                              TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/enrolment-service         ClusterIP   10.96.85.232   <none>        8080/TCP   13m   app=enrolment-service
+service/enrolment-soap-internal   ClusterIP   10.96.65.52    <none>        8081/TCP   13m   app=enrolment-service
+service/seats-service             ClusterIP   10.96.58.138   <none>        5001/TCP   13m   app=seats-service
 
-NAME                                     READY   STATUS        RESTARTS   AGE    IP           NODE                     NOMINATED NODE   READINESS GATES
-pod/enrolment-service-596cd8d47b-rblrx   1/1     Terminating   0          8m3s   10.244.0.6   scm-4164-control-plane   <none>           <none>
-pod/enrolment-service-59ffcdc9dd-7xkhn   1/1     Running       0          4s     10.244.0.8   scm-4164-control-plane   <none>           <none>
-pod/seats-service-5559bfb64-cr9hl        1/1     Running       0          6s     10.244.0.7   scm-4164-control-plane   <none>           <none>
+NAME                                     READY   STATUS        RESTARTS   AGE     IP            NODE                     NOMINATED NODE   READINESS GATES
+pod/enrolment-service-59ffcdc9dd-7xkhn   1/1     Terminating   0          5m41s   10.244.0.8    scm-4164-control-plane   <none>           <none>
+pod/enrolment-service-69c64d54c5-b9bkz   1/1     Running       0          4s      10.244.0.15   scm-4164-control-plane   <none>           <none>
+pod/seats-service-84c8cb8897-47tqg       1/1     Running       0          7s      10.244.0.14   scm-4164-control-plane   <none>           <none>
 
 === STAGE: smoke ===
 
@@ -156,18 +162,18 @@ HTTP 204
 
 # Create
 POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
-HTTP 201 {"id":"ENR-ba9b2c97","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+HTTP 201 {"id":"ENR-0834d8ff","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
 
 # Read by ID
-GET /api/enrolments/ENR-ba9b2c97 
-HTTP 200 {"id":"ENR-ba9b2c97","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+GET /api/enrolments/ENR-0834d8ff 
+HTTP 200 {"id":"ENR-0834d8ff","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
 
 # Update to exactly 5 seats, the limit
-PUT /api/enrolments/ENR-ba9b2c97 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":5}
-HTTP 200 {"id":"ENR-ba9b2c97","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
+PUT /api/enrolments/ENR-0834d8ff {"teamId":"TEAM-A","resourceId":"4164-R1","seats":5}
+HTTP 200 {"id":"ENR-0834d8ff","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
 
 # Update to one seat over the limit
-PUT /api/enrolments/ENR-ba9b2c97 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":6}
+PUT /api/enrolments/ENR-0834d8ff {"teamId":"TEAM-A","resourceId":"4164-R1","seats":6}
 HTTP 422 {"code":"SEAT_LIMIT_EXCEEDED","message":"An enrolment can have at most 5 seats."}
 
 # Create with one seat over the limit
@@ -187,16 +193,16 @@ POST /api/enrolments {"teamId":"TEAM-B","resourceId":"4164-R9","seats":1}
 HTTP 404 {"code":"RESOURCE_NOT_FOUND","message":"Resource '4164-R9' does not exist."}
 
 # After all the refused requests it still has 5 seats
-GET /api/enrolments/ENR-ba9b2c97 
-HTTP 200 {"id":"ENR-ba9b2c97","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
+GET /api/enrolments/ENR-0834d8ff 
+HTTP 200 {"id":"ENR-0834d8ff","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
 
 # Cancel
-DELETE /api/enrolments/ENR-ba9b2c97 
+DELETE /api/enrolments/ENR-0834d8ff 
 HTTP 204 
 
 # Cancel again: seats are not released twice
-DELETE /api/enrolments/ENR-ba9b2c97 
-HTTP 409 {"code":"ENROLMENT_CANCELLED","message":"Enrolment 'ENR-ba9b2c97' is already cancelled."}
+DELETE /api/enrolments/ENR-0834d8ff 
+HTTP 409 {"code":"ENROLMENT_CANCELLED","message":"Enrolment 'ENR-0834d8ff' is already cancelled."}
 
 # Unknown enrolment
 GET /api/enrolments/ENR-none 
@@ -215,7 +221,7 @@ HTTP 200
 
 # REST takes 3 seats
 POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
-HTTP 201 {"id":"ENR-a1225452","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+HTTP 201 {"id":"ENR-747d7f4a","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
 
 # After: 4181 seats
 POST /soap/availability  (file clients/soap/get-availability.xml)
@@ -229,6 +235,6 @@ HTTP 500
 
 ALL ANSWERS AS EXPECTED (rest soap)
 
-PIPELINE PASSED: 1.0.17-16004cb (stages: test build load deploy smoke)
+PIPELINE PASSED: 1.0.19-ca81b91 (stages: test build load deploy smoke)
 
 STEP PASSED: 02-pipeline

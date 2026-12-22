@@ -38,7 +38,7 @@ per service. `POST /api/admin/reset` (admin token) puts both services back to th
 
 ## Setup
 
-Needed: Git, .NET 10 SDK, Docker Desktop, kind, kubectl, and the `curl` and `openssl` commands. On macOS:
+Needed: Git, .NET 10 SDK, Docker Desktop (or Colima), kind, kubectl, and the `curl` and `openssl` commands. On macOS:
 
 ```bash
 brew install --cask dotnet-sdk@10 docker-desktop

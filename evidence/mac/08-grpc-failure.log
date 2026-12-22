@@ -1,0 +1,21 @@
+.env already exists, keeping it.
+LABEL: 08-grpc-failure | SCM-4164 | version 1.0.19-ca81b91 | 2026-12-23 00:01:24 | Darwin 24.6.0 arm64
+# Stop the Seats service (0 pods)
+
+$ kubectl --context kind-scm-4164 -n scm-4164 scale deployment/seats-service --replicas=0
+deployment.apps/seats-service scaled
+pod/seats-service-84c8cb8897-bslgf condition met
+
+# POST must be 503, not a success
+POST /api/enrolments {"teamId":"TEAM-G","resourceId":"4164-R2","seats":2}
+{"code":"SEATS_SERVICE_UNAVAILABLE","message":"The Seats service did not answer. Nothing was changed."} HTTP 503
+
+# Start it again. The same POST works, so the failed one saved nothing (it would be a duplicate).
+
+$ kubectl --context kind-scm-4164 -n scm-4164 scale deployment/seats-service --replicas=1
+deployment.apps/seats-service scaled
+Waiting for deployment "seats-service" rollout to finish: 0 of 1 updated replicas are available...
+deployment "seats-service" successfully rolled out
+{"id":"ENR-8035d30b","teamId":"TEAM-G","resourceId":"4164-R2","seats":2,"status":"Active"} HTTP 201
+
+STEP PASSED: 08-grpc-failure

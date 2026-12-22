@@ -1,19 +1,21 @@
 .env already exists, keeping it.
-LABEL: 03-docker-containers | SCM-4164 | version 1.0.17-16004cb | 2026-12-22 23:55:05 | Darwin 24.6.0 arm64
+LABEL: 03-docker-containers | SCM-4164 | version 1.0.19-ca81b91 | 2026-12-23 00:01:16 | Darwin 24.6.0 arm64
 
 $ docker image ls --filter reference=*-service-4164
 IMAGE                                   ID             DISK USAGE   CONTENT SIZE   EXTRA
 enrolment-service-4164:1.0.16-62796b9   55f8831d585a        385MB           98MB        
 enrolment-service-4164:1.0.17-16004cb   55f8831d585a        385MB           98MB        
+enrolment-service-4164:1.0.19-ca81b91   635add6b2036        385MB           98MB        
 seats-service-4164:1.0.16-62796b9       c40fd78d0d83        372MB         94.5MB        
 seats-service-4164:1.0.17-16004cb       c40fd78d0d83        372MB         94.5MB        
+seats-service-4164:1.0.19-ca81b91       c40fd78d0d83        372MB         94.5MB        
 .env already exists, keeping it.
-27c98a91ce98d8a53729a2392f6cdafbeed5cecf9926d745087ac9abbdf4d060
-bd7e46a388b3136e9033e68ee9d44d75ce63b1d9650609774c2ae1e912307f2c
-2abc9b4ff96e239576e4f9a767170b52c58064f1c3fd531286b35fa26e668585
+a94de060d38ce6ab133a7e2cd21867ce0ed45eeceb9981c2bec38ff50d419e50
+29e1f2fb46fa1c03c0d4bd58588659fabe2a520649cee935d8230e1806e4ab1c
+017efdc5534b1ac6a2d2d9b2f9a3105662596f54d95ea7975f9ad727deea62a7
 NAMES               IMAGE                                   STATUS        PORTS
-enrolment-service   enrolment-service-4164:1.0.17-16004cb   Up 1 second   127.0.0.1:28080->8080/tcp, 127.0.0.1:28081->8081/tcp
-seats-service       seats-service-4164:1.0.17-16004cb       Up 1 second   5001/tcp
+enrolment-service   enrolment-service-4164:1.0.19-ca81b91   Up 1 second   127.0.0.1:28080->8080/tcp, 127.0.0.1:28081->8081/tcp
+seats-service       seats-service-4164:1.0.19-ca81b91       Up 1 second   5001/tcp
 
 ===== SOAP 1.1: response after a REST transaction, and a Fault =====
 
@@ -28,7 +30,7 @@ HTTP 200
 
 # REST takes 3 seats
 POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
-HTTP 201 {"id":"ENR-e96a6494","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+HTTP 201 {"id":"ENR-943e2ff5","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
 
 # After: 4181 seats
 POST /soap/availability  (file clients/soap/get-availability.xml)

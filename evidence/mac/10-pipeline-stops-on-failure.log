@@ -1,32 +1,32 @@
 .env already exists, keeping it.
-LABEL: 10-pipeline-stops-on-failure | SCM-4164 | version 1.0.17-16004cb | 2026-12-22 23:55:10 | Darwin 24.6.0 arm64
-Pipeline 1.0.17-16004cb | commit 16004cb43f2d3f7c6a34d0d8d837fb8e2ff979a3 | 2026-12-22T21:55:10Z | Darwin arm64
+LABEL: 10-pipeline-stops-on-failure | SCM-4164 | version 1.0.19-ca81b91 | 2026-12-23 00:01:20 | Darwin 24.6.0 arm64
+Pipeline 1.0.19-ca81b91 | commit ca81b91fe57573adad9a7425250f613dc6c7df96 | 2026-12-22T22:01:20Z | Darwin arm64
 Tools: dotnet 10.0.405 | Docker version 29.10.2, build 57d3ebd50e | kind version 0.33.0 | kubectl Client Version: v1.38.0
 Note: files that are not committed are NOT part of this run.
 
 === STAGE: test ===
 PROVE STOP: changing the seat limit to 99 in the temporary copy
   Determining projects to restore...
-  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.xPryX3dPGe/src/SeatsService/SeatsService.csproj (in 395 ms).
-  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.xPryX3dPGe/src/EnrolmentService/EnrolmentService.csproj (in 555 ms).
-  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.xPryX3dPGe/tests/ScmTests/ScmTests.csproj (in 568 ms).
-  SeatsService -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.xPryX3dPGe/src/SeatsService/bin/Debug/net10.0/SeatsService.dll
-  EnrolmentService -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.xPryX3dPGe/src/EnrolmentService/bin/Debug/net10.0/EnrolmentService.dll
-  ScmTests -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.xPryX3dPGe/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll
-Test run for /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.xPryX3dPGe/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll (.NETCoreApp,Version=v10.0)
+  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.cq9ImF9s77/src/SeatsService/SeatsService.csproj (in 449 ms).
+  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.cq9ImF9s77/src/EnrolmentService/EnrolmentService.csproj (in 460 ms).
+  Restored /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.cq9ImF9s77/tests/ScmTests/ScmTests.csproj (in 465 ms).
+  SeatsService -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.cq9ImF9s77/src/SeatsService/bin/Debug/net10.0/SeatsService.dll
+  EnrolmentService -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.cq9ImF9s77/src/EnrolmentService/bin/Debug/net10.0/EnrolmentService.dll
+  ScmTests -> /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.cq9ImF9s77/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll
+Test run for /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.cq9ImF9s77/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
-[xUnit.net 00:00:05.73]     ScmTests.RestTests.Config_has_my_assignment_values [FAIL]
-  Failed ScmTests.RestTests.Config_has_my_assignment_values [11 ms]
+[xUnit.net 00:00:06.87]     ScmTests.RestTests.Config_has_my_assignment_values [FAIL]
+  Failed ScmTests.RestTests.Config_has_my_assignment_values [17 ms]
   Error Message:
    Assert.Equal() Failure: Values differ
 Expected: 5
 Actual:   99
   Stack Trace:
-     at ScmTests.RestTests.Config_has_my_assignment_values() in /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.xPryX3dPGe/tests/ScmTests/RestTests.cs:line 17
+     at ScmTests.RestTests.Config_has_my_assignment_values() in /private/var/folders/dv/d4_tvs856k7d0xh6knndpr9m0000gn/T/tmp.cq9ImF9s77/tests/ScmTests/RestTests.cs:line 17
    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
 
-Failed!  - Failed:     1, Passed:    64, Skipped:     0, Total:    65, Duration: 6 s - ScmTests.dll (net10.0)
+Failed!  - Failed:     1, Passed:    64, Skipped:     0, Total:    65, Duration: 7 s - ScmTests.dll (net10.0)
 
 PIPELINE STOPPED at stage 'test' (exit 1). Later stages did not run.
 OK: the broken version was not built and not deployed.

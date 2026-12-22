@@ -1,5 +1,5 @@
 .env already exists, keeping it.
-LABEL: 04-rest | SCM-4164 | version 1.0.17-16004cb | 2026-12-22 23:55:05 | Darwin 24.6.0 arm64
+LABEL: 04-rest | SCM-4164 | version 1.0.19-ca81b91 | 2026-12-23 00:01:16 | Darwin 24.6.0 arm64
 
 ===== REST: CRUD, validation, business rule =====
 
@@ -9,18 +9,18 @@ HTTP 204
 
 # Create
 POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
-HTTP 201 {"id":"ENR-35c4ced3","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+HTTP 201 {"id":"ENR-a79b6d59","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
 
 # Read by ID
-GET /api/enrolments/ENR-35c4ced3 
-HTTP 200 {"id":"ENR-35c4ced3","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+GET /api/enrolments/ENR-a79b6d59 
+HTTP 200 {"id":"ENR-a79b6d59","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
 
 # Update to exactly 5 seats, the limit
-PUT /api/enrolments/ENR-35c4ced3 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":5}
-HTTP 200 {"id":"ENR-35c4ced3","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
+PUT /api/enrolments/ENR-a79b6d59 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":5}
+HTTP 200 {"id":"ENR-a79b6d59","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
 
 # Update to one seat over the limit
-PUT /api/enrolments/ENR-35c4ced3 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":6}
+PUT /api/enrolments/ENR-a79b6d59 {"teamId":"TEAM-A","resourceId":"4164-R1","seats":6}
 HTTP 422 {"code":"SEAT_LIMIT_EXCEEDED","message":"An enrolment can have at most 5 seats."}
 
 # Create with one seat over the limit
@@ -40,16 +40,16 @@ POST /api/enrolments {"teamId":"TEAM-B","resourceId":"4164-R9","seats":1}
 HTTP 404 {"code":"RESOURCE_NOT_FOUND","message":"Resource '4164-R9' does not exist."}
 
 # After all the refused requests it still has 5 seats
-GET /api/enrolments/ENR-35c4ced3 
-HTTP 200 {"id":"ENR-35c4ced3","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
+GET /api/enrolments/ENR-a79b6d59 
+HTTP 200 {"id":"ENR-a79b6d59","teamId":"TEAM-A","resourceId":"4164-R1","seats":5,"status":"Active"}
 
 # Cancel
-DELETE /api/enrolments/ENR-35c4ced3 
+DELETE /api/enrolments/ENR-a79b6d59 
 HTTP 204 
 
 # Cancel again: seats are not released twice
-DELETE /api/enrolments/ENR-35c4ced3 
-HTTP 409 {"code":"ENROLMENT_CANCELLED","message":"Enrolment 'ENR-35c4ced3' is already cancelled."}
+DELETE /api/enrolments/ENR-a79b6d59 
+HTTP 409 {"code":"ENROLMENT_CANCELLED","message":"Enrolment 'ENR-a79b6d59' is already cancelled."}
 
 # Unknown enrolment
 GET /api/enrolments/ENR-none 

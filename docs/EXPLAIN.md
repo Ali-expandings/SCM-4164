@@ -87,6 +87,8 @@ dotnet test --filter "Task=2-gRPC|Task=2-InsufficientCapacity|Task=2-gRPCFailure
   `FailedPrecondition`.
 - *gRPC is down?* `CallSeats` waits 3 seconds at most, then throws, and the API answers 503. The save line is after the call, so
   it is never reached.
+- *B comes back after a failure?* A reconnects in about a second. `ConnectTimeout` in `Program.cs` stops an old connection attempt
+  from hanging. Without it, A kept answering 503 long after B was back (found while testing on Kubernetes).
 - *What if B did the work but the answer was lost?* A sends the opposite call (`undo`) to put the seats back.
 - *Is remaining stored?* No. It is capacity minus the active reservations, calculated each time, so it cannot become wrong.
 

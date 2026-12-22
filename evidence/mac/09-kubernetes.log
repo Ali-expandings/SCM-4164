@@ -1,0 +1,124 @@
+.env already exists, keeping it.
+LABEL: 09-kubernetes | SCM-4164 | version 1.0.19-ca81b91 | 2026-12-23 00:01:31 | Darwin 24.6.0 arm64
+
+$ kubectl --context kind-scm-4164 -n scm-4164 get all -o wide
+NAME                                     READY   STATUS    RESTARTS   AGE   IP            NODE                     NOMINATED NODE   READINESS GATES
+pod/enrolment-service-69c64d54c5-b9bkz   1/1     Running   0          61s   10.244.0.15   scm-4164-control-plane   <none>           <none>
+pod/seats-service-84c8cb8897-8s6xk       1/1     Running   0          5s    10.244.0.19   scm-4164-control-plane   <none>           <none>
+
+NAME                              TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/enrolment-service         ClusterIP   10.96.85.232   <none>        8080/TCP   14m   app=enrolment-service
+service/enrolment-soap-internal   ClusterIP   10.96.65.52    <none>        8081/TCP   14m   app=enrolment-service
+service/seats-service             ClusterIP   10.96.58.138   <none>        5001/TCP   14m   app=seats-service
+
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS          IMAGES                                  SELECTOR
+deployment.apps/enrolment-service   1/1     1            1           14m   enrolment-service   enrolment-service-4164:1.0.19-ca81b91   app=enrolment-service
+deployment.apps/seats-service       1/1     1            1           14m   seats-service       seats-service-4164:1.0.19-ca81b91       app=seats-service
+
+NAME                                           DESIRED   CURRENT   READY   AGE     CONTAINERS          IMAGES                                  SELECTOR
+replicaset.apps/enrolment-service-596cd8d47b   0         0         0       14m     enrolment-service   enrolment-service-4164:1.0.16-62796b9   app=enrolment-service,pod-template-hash=596cd8d47b
+replicaset.apps/enrolment-service-59ffcdc9dd   0         0         0       6m38s   enrolment-service   enrolment-service-4164:1.0.17-16004cb   app=enrolment-service,pod-template-hash=59ffcdc9dd
+replicaset.apps/enrolment-service-69c64d54c5   1         1         1       61s     enrolment-service   enrolment-service-4164:1.0.19-ca81b91   app=enrolment-service,pod-template-hash=69c64d54c5
+replicaset.apps/seats-service-5559bfb64        0         0         0       6m40s   seats-service       seats-service-4164:1.0.17-16004cb       app=seats-service,pod-template-hash=5559bfb64
+replicaset.apps/seats-service-84c8cb8897       1         1         1       64s     seats-service       seats-service-4164:1.0.19-ca81b91       app=seats-service,pod-template-hash=84c8cb8897
+replicaset.apps/seats-service-bcf655cb8        0         0         0       14m     seats-service       seats-service-4164:1.0.16-62796b9       app=seats-service,pod-template-hash=bcf655cb8
+
+# The Secret exists; only its size is shown
+
+$ kubectl --context kind-scm-4164 -n scm-4164 describe secret enrolment-secret
+Name:         enrolment-secret
+Namespace:    scm-4164
+Labels:       <none>
+Annotations:  <none>
+
+Type:  Opaque
+
+Data
+====
+JWT_KEY:  64 bytes
+
+# Pod replacement: delete the pod, Kubernetes creates a new one
+
+$ kubectl --context kind-scm-4164 -n scm-4164 delete pod -l app=enrolment-service
+pod "enrolment-service-69c64d54c5-b9bkz" deleted from scm-4164 namespace
+Waiting for deployment "enrolment-service" rollout to finish: 0 of 1 updated replicas are available...
+deployment "enrolment-service" successfully rolled out
+
+$ kubectl --context kind-scm-4164 -n scm-4164 get pods
+NAME                                 READY   STATUS    RESTARTS   AGE
+enrolment-service-69c64d54c5-8vp8b   1/1     Running   0          5s
+seats-service-84c8cb8897-8s6xk       1/1     Running   0          10s
+
+# Rolling update to a new tag (the same build with a second tag)
+Image: "enrolment-service-4164:1.0.19-ca81b91-next" with ID "sha256:635add6b203608618f6084b7eabadb2391007f5b1eaf9ba201e77104b80aeb28" not yet present on node "scm-4164-control-plane", loading...
+
+$ kubectl --context kind-scm-4164 -n scm-4164 set image deployment/enrolment-service enrolment-service=enrolment-service-4164:1.0.19-ca81b91-next
+deployment.apps/enrolment-service image updated
+
+$ kubectl --context kind-scm-4164 -n scm-4164 rollout status deployment/enrolment-service --timeout=120s
+Waiting for deployment "enrolment-service" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "enrolment-service" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "enrolment-service" rollout to finish: 1 old replicas are pending termination...
+deployment "enrolment-service" successfully rolled out
+
+$ kubectl --context kind-scm-4164 -n scm-4164 rollout history deployment/enrolment-service
+deployment.apps/enrolment-service 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+4         <none>
+
+
+$ kubectl --context kind-scm-4164 -n scm-4164 get pods -o wide
+NAME                                 READY   STATUS        RESTARTS   AGE   IP            NODE                     NOMINATED NODE   READINESS GATES
+enrolment-service-68496c5d6c-xjs6p   1/1     Running       0          6s    10.244.0.21   scm-4164-control-plane   <none>           <none>
+enrolment-service-69c64d54c5-8vp8b   1/1     Terminating   0          20s   10.244.0.20   scm-4164-control-plane   <none>           <none>
+seats-service-84c8cb8897-8s6xk       1/1     Running       0          25s   10.244.0.19   scm-4164-control-plane   <none>           <none>
+
+$ kubectl --context kind-scm-4164 -n scm-4164 get events --field-selector reason=ScalingReplicaSet
+LAST SEEN   TYPE     REASON              OBJECT                         MESSAGE
+14m         Normal   ScalingReplicaSet   deployment/enrolment-service   Scaled up replica set enrolment-service-596cd8d47b from 0 to 1
+6m58s       Normal   ScalingReplicaSet   deployment/enrolment-service   Scaled up replica set enrolment-service-59ffcdc9dd from 0 to 1
+6m54s       Normal   ScalingReplicaSet   deployment/enrolment-service   Scaled down replica set enrolment-service-596cd8d47b from 1 to 0
+81s         Normal   ScalingReplicaSet   deployment/enrolment-service   Scaled up replica set enrolment-service-69c64d54c5 from 0 to 1
+77s         Normal   ScalingReplicaSet   deployment/enrolment-service   Scaled down replica set enrolment-service-59ffcdc9dd from 1 to 0
+6s          Normal   ScalingReplicaSet   deployment/enrolment-service   Scaled up replica set enrolment-service-68496c5d6c from 0 to 1
+1s          Normal   ScalingReplicaSet   deployment/enrolment-service   Scaled down replica set enrolment-service-69c64d54c5 from 1 to 0
+15m         Normal   ScalingReplicaSet   deployment/seats-service       Scaled up replica set seats-service-bcf655cb8 from 0 to 1
+4m50s       Normal   ScalingReplicaSet   deployment/seats-service       Scaled up replica set seats-service-5559bfb64 from 0 to 1
+6m58s       Normal   ScalingReplicaSet   deployment/seats-service       Scaled down replica set seats-service-bcf655cb8 from 1 to 0
+81s         Normal   ScalingReplicaSet   deployment/seats-service       Scaled down replica set seats-service-5559bfb64 from 1 to 0
+25s         Normal   ScalingReplicaSet   deployment/seats-service       Scaled up replica set seats-service-84c8cb8897 from 0 to 1
+27s         Normal   ScalingReplicaSet   deployment/seats-service       Scaled down replica set seats-service-84c8cb8897 from 1 to 0
+
+# The API still works after the update
+
+===== SOAP 1.1: response after a REST transaction, and a Fault =====
+
+# Reset to the initial data
+POST /api/admin/reset 
+HTTP 204 
+
+# Before: 4184 seats
+POST /soap/availability  (file clients/soap/get-availability.xml)
+HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm-4164/seats"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><ResourceId>4164-R1</ResourceId><Capacity>4184</Capacity><Remaining>4184</Remaining></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+
+# REST takes 3 seats
+POST /api/enrolments {"teamId":"TEAM-A","resourceId":"4164-R1","seats":3}
+HTTP 201 {"id":"ENR-8fe5f5ff","teamId":"TEAM-A","resourceId":"4164-R1","seats":3,"status":"Active"}
+
+# After: 4181 seats
+POST /soap/availability  (file clients/soap/get-availability.xml)
+HTTP 200
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm-4164/seats"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><ResourceId>4164-R1</ResourceId><Capacity>4184</Capacity><Remaining>4181</Remaining></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+
+# Invalid resource ID: SOAP Fault
+POST /soap/availability  (file clients/soap/invalid-resource.xml)
+HTTP 500
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><s:Fault><faultcode>s:Client</faultcode><faultstring>Resource '4164-R9' does not exist.</faultstring><detail><AvailabilityFault xmlns="http://scm-4164/seats" xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Code>RESOURCE_NOT_FOUND</Code><ResourceId>4164-R9</ResourceId></AvailabilityFault></detail></s:Fault></s:Body></s:Envelope>
+
+ALL ANSWERS AS EXPECTED (soap)
+
+STEP PASSED: 09-kubernetes
