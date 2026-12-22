@@ -39,6 +39,8 @@ public static class EnrolmentApp
         AddSecurity(builder.Services, config["JWT_KEY"]);
         AddRest(builder.Services);
         builder.Services.AddServiceModelServices().AddServiceModelMetadata();
+        // The WSDL shows the address the client really used (for example the port-forward address).
+        builder.Services.AddSingleton<IServiceBehavior, UseRequestHeadersForMetadataAddressBehavior>();
         builder.Services.AddTransient<SeatAvailabilitySoap>();
 
         // Typed client generated from protos/seats.proto. The address is given at runtime.

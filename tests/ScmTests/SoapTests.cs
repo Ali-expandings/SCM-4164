@@ -65,6 +65,7 @@ public class SoapTests : TestBase
         var wsdl = await Http.GetStringAsync($"{SoapUrl}?singleWsdl");
         Assert.Contains("GetAvailability", wsdl);
         Assert.Contains("http://schemas.xmlsoap.org/wsdl/soap/", wsdl);
+        Assert.Contains($"location=\"{SoapUrl}\"", wsdl); // clients are sent to the SOAP port, not the REST port
     }
 
     [Fact]
