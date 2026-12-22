@@ -7,19 +7,24 @@ namespace ScmTests;
 [Trait("Task", "5-Security")]
 public class SecurityTests : TestBase
 {
-    public static TheoryData<string, string?> BadTokens => new()
+    // Only the reason is a test parameter, so no token is ever printed in a test log.
+    public static TheoryData<string> BadTokens => ["missing", "not a token", "wrong signature", "expired", "wrong issuer", "wrong audience"];
+
+    private static string? BadToken(string reason) => reason switch
     {
-        { "missing", null },
-        { "not a token", "abc.def.ghi" },
-        { "wrong signature", Token("admin", key: "another-key-that-the-service-does-not-know") },
-        { "expired", Token("admin", minutes: -1) },
-        { "wrong issuer", Token("admin", issuer: "somebody-else") },
-        { "wrong audience", Token("admin", audience: "another-api") }
+        "missing" => null,
+        "not a token" => "abc.def.ghi",
+        "wrong signature" => Token("admin", key: "another-key-that-the-service-does-not-know"),
+        "expired" => Token("admin", minutes: -1),
+        "wrong issuer" => Token("admin", issuer: "somebody-else"),
+        "wrong audience" => Token("admin", audience: "another-api"),
+        _ => throw new ArgumentException(reason)
     };
 
     [Theory, MemberData(nameof(BadTokens))]
-    public async Task Bad_token_is_401_on_every_REST_operation(string reason, string? token)
+    public async Task Bad_token_is_401_on_every_REST_operation(string reason)
     {
+        var token = BadToken(reason);
         var id = (await Created("TEAM-A", R1, 3)).Id;
         var body = Body("TEAM-B", R1, 1);
 
@@ -35,8 +40,9 @@ public class SecurityTests : TestBase
     }
 
     [Theory, MemberData(nameof(BadTokens))]
-    public async Task Bad_token_is_401_on_the_WebSocket_handshake(string reason, string? token)
+    public async Task Bad_token_is_401_on_the_WebSocket_handshake(string reason)
     {
+        var token = BadToken(reason);
         using var socket = await Connect(token);
         Assert.True(socket.HttpStatusCode == HttpStatusCode.Unauthorized, $"{reason}: {socket.HttpStatusCode}");
         Assert.NotEqual(WebSocketState.Open, socket.State);
