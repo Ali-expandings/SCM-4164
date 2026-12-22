@@ -9,6 +9,7 @@ REST_URL="${REST_URL:-http://localhost:8080}"
 SOAP_URL="${SOAP_URL:-http://localhost:8081}"
 ADMIN=$(scripts/token.sh admin)
 USER_TOKEN=$(scripts/token.sh user)
+LIMIT=$(sed -n 's/.*"maxSeatsPerEnrolment": \([0-9]*\).*/\1/p' assignment-config.json)
 tmp=$(mktemp -d)
 watcher=""
 trap '[ -z "$watcher" ] || kill "$watcher" 2>/dev/null || true; rm -rf "$tmp"' EXIT
@@ -38,13 +39,13 @@ rest() {
   call 201 "Create" POST /api/enrolments "$ADMIN" "$(body TEAM-A 4164-R1 3)"
   local id; id=$(new_id)
   call 200 "Read by ID" GET "/api/enrolments/$id" "$ADMIN"
-  call 200 "Update to exactly 5 seats" PUT "/api/enrolments/$id" "$ADMIN" "$(body TEAM-A 4164-R1 5)"
-  call 422 "Update to 6 seats: over the limit" PUT "/api/enrolments/$id" "$ADMIN" "$(body TEAM-A 4164-R1 6)"
-  call 422 "Create with 6 seats: over the limit" POST /api/enrolments "$ADMIN" "$(body TEAM-B 4164-R1 6)"
+  call 200 "Update to exactly $LIMIT seats, the limit" PUT "/api/enrolments/$id" "$ADMIN" "$(body TEAM-A 4164-R1 "$LIMIT")"
+  call 422 "Update to one seat over the limit" PUT "/api/enrolments/$id" "$ADMIN" "$(body TEAM-A 4164-R1 $((LIMIT + 1)))"
+  call 422 "Create with one seat over the limit" POST /api/enrolments "$ADMIN" "$(body TEAM-B 4164-R1 $((LIMIT + 1)))"
   call 409 "Same team, same course again" POST /api/enrolments "$ADMIN" "$(body TEAM-A 4164-R1 1)"
   call 400 "0 seats is not valid" POST /api/enrolments "$ADMIN" "$(body TEAM-B 4164-R1 0)"
   call 404 "Unknown course" POST /api/enrolments "$ADMIN" "$(body TEAM-B 4164-R9 1)"
-  call 200 "After all the refused requests it still has 5 seats" GET "/api/enrolments/$id" "$ADMIN"
+  call 200 "After all the refused requests it still has $LIMIT seats" GET "/api/enrolments/$id" "$ADMIN"
   call 204 "Cancel" DELETE "/api/enrolments/$id" "$ADMIN"
   call 409 "Cancel again: seats are not released twice" DELETE "/api/enrolments/$id" "$ADMIN"
   call 404 "Unknown enrolment" GET /api/enrolments/ENR-none "$ADMIN"
@@ -102,7 +103,7 @@ websocket() {
   wait_for '"type":"ack"'
   call 201 "REST create" POST /api/enrolments "$ADMIN" "$(body TEAM-A 4164-R1 3)"
   id=$(new_id)
-  call 200 "REST update" PUT "/api/enrolments/$id" "$ADMIN" "$(body TEAM-A 4164-R1 5)"
+  call 200 "REST update" PUT "/api/enrolments/$id" "$ADMIN" "$(body TEAM-A 4164-R1 2)"
   call 204 "REST cancel" DELETE "/api/enrolments/$id" "$ADMIN"
   wait_for ENROLMENT_CANCELLED
   kill "$watcher"; watcher=""

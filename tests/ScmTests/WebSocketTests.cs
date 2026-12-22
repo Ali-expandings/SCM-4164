@@ -24,8 +24,8 @@ public class WebSocketTests : TestBase
 
         var id = (await Created("TEAM-A", R1, 3)).Id;
         AssertEvent(await Receive(socket), "ENROLMENT_CREATED", id, R1, 4181);
-        await Put(id, "TEAM-A", R1, 5);
-        AssertEvent(await Receive(socket), "ENROLMENT_UPDATED", id, R1, 4179);
+        await Put(id, "TEAM-A", R1, 4);
+        AssertEvent(await Receive(socket), "ENROLMENT_UPDATED", id, R1, 4180);
         await Delete(id);
         AssertEvent(await Receive(socket), "ENROLMENT_CANCELLED", id, R1, 4184);
     }

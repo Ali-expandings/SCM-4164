@@ -40,7 +40,7 @@ public class RestTests : TestBase
     }
 
     [Theory]
-    [InlineData(5, 4179)] // more seats
+    [InlineData(4, 4180)] // more seats
     [InlineData(1, 4183)] // fewer seats
     public async Task Update_changes_the_seats(int seats, int expectedRemaining)
     {

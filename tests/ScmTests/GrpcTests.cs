@@ -110,7 +110,7 @@ public class GrpcFailureTests : TestBase
         await StopSeatsService();
 
         await AssertError(await Post("TEAM-B", R1, 2), 503, "SEATS_SERVICE_UNAVAILABLE");
-        await AssertError(await Put(id, "TEAM-A", R1, 5), 503, "SEATS_SERVICE_UNAVAILABLE");
+        await AssertError(await Put(id, "TEAM-A", R1, 4), 503, "SEATS_SERVICE_UNAVAILABLE");
         await AssertError(await Delete(id), 503, "SEATS_SERVICE_UNAVAILABLE");
         await AssertError(await Send(HttpMethod.Post, "/api/admin/reset"), 503, "SEATS_SERVICE_UNAVAILABLE");
 

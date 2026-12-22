@@ -16,6 +16,7 @@ ROOT=$(pwd)
 PROVE_STOP=no
 if [ "${1:-}" = "--prove-stop" ]; then PROVE_STOP=yes; shift; fi
 [ $# -gt 0 ] || set -- test build load deploy smoke
+STAGES="$*"
 LOG="${PIPELINE_LOG:-evidence/pipeline-$VERSION.log}"
 export BUILDX_NO_DEFAULT_ATTESTATIONS=1 # plain images, so that "kind load" accepts them
 
@@ -71,7 +72,7 @@ finish() {
   [ -z "$FORWARD" ] || kill "$FORWARD" 2>/dev/null || true
   rm -rf "$WORK"
   echo
-  if [ $code -eq 0 ]; then echo "PIPELINE PASSED: $VERSION"; else echo "PIPELINE STOPPED at stage '$STAGE' (exit $code). Later stages did not run."; fi
+  if [ $code -eq 0 ]; then echo "PIPELINE PASSED: $VERSION (stages: $STAGES)"; else echo "PIPELINE STOPPED at stage '$STAGE' (exit $code). Later stages did not run."; fi
 }
 
 main() {
