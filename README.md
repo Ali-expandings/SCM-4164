@@ -41,9 +41,9 @@ per service. `POST /api/admin/reset` (admin token) puts both services back to th
 Needed: Git, .NET 10 SDK, Docker Desktop, kind, kubectl, and the `curl` and `openssl` commands. On macOS:
 
 ```bash
-brew install --cask dotnet-sdk docker-desktop
+brew install --cask dotnet-sdk@10 docker-desktop
 brew install kind kubectl
-dotnet --version      # must start with 10.
+dotnet --list-sdks    # must list a 10.x version
 ```
 
 Then, once per computer, create the signing key. It goes into `.env`, which Git ignores:

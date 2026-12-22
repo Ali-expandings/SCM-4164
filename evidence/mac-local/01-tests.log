@@ -1,0 +1,86 @@
+LABEL: all automated tests | SCM-4164 | version 1.0.15-7ece65c | 2026-12-22 23:14:12 | Darwin 24.6.0 arm64
+Run on macOS without Docker or Kubernetes. SDK 11.0.101; the net10.0 build runs on the .NET 11 runtime (DOTNET_ROLL_FORWARD=Major).
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  EnrolmentService -> /Users/ali/SCM-4164/src/EnrolmentService/bin/Debug/net10.0/EnrolmentService.dll
+  SeatsService -> /Users/ali/SCM-4164/src/SeatsService/bin/Debug/net10.0/SeatsService.dll
+  ScmTests -> /Users/ali/SCM-4164/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll
+Test run for /Users/ali/SCM-4164/tests/ScmTests/bin/Debug/net10.0/ScmTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 11.0.1)
+[xUnit.net 00:00:00.09]   Discovering: ScmTests
+[xUnit.net 00:00:00.14]   Discovered:  ScmTests
+[xUnit.net 00:00:00.18]   Starting:    ScmTests
+  Passed ScmTests.BusinessRuleTests.Create_with_one_more_than_the_limit_is_rejected [140 ms]
+  Passed ScmTests.WebSocketTests.Bad_message_gets_an_error_and_the_connection_stays_open(message: "{\"action\":\"subscribe\"}", code: "INVALID_REQUEST") [281 ms]
+  Passed ScmTests.GrpcTests.Reserve_adjust_and_release_change_the_remaining_seats [291 ms]
+  Passed ScmTests.RestTests.Invalid_body_is_400_on_create_and_update(json: "") [329 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_every_REST_operation(reason: "wrong signature") [333 ms]
+  Passed ScmTests.InsufficientCapacityTests.Update_is_409_when_not_enough_seats_are_left [498 ms]
+  Passed ScmTests.GrpcTests.Second_release_is_refused_and_does_not_add_seats [64 ms]
+  Passed ScmTests.WebSocketTests.Bad_message_gets_an_error_and_the_connection_stays_open(message: "{\"action\":\"dance\",\"resourceId\":\"4164-R1\"}", code: "UNKNOWN_ACTION") [73 ms]
+  Passed ScmTests.BusinessRuleTests.Ten_requests_at_the_same_time_create_only_one_enrolment [89 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_every_REST_operation(reason: "missing") [91 ms]
+  Passed ScmTests.RestTests.Invalid_body_is_400_on_create_and_update(json: "{\"teamId\":\"TEAM-A\",\"resourceId\":\"4164-R1\"}") [103 ms]
+  Passed ScmTests.GrpcTests.Availability_starts_with_my_capacities(course: "4164-R2", capacity: 4189) [6 ms]
+  Passed ScmTests.WebSocketTests.Bad_message_gets_an_error_and_the_connection_stays_open(message: "not json", code: "INVALID_JSON") [25 ms]
+  Passed ScmTests.InsufficientCapacityTests.Create_is_409_when_not_enough_seats_are_left [79 ms]
+  Passed ScmTests.BusinessRuleTests.Team_can_enrol_again_after_cancelling [99 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_every_REST_operation(reason: "wrong audience") [75 ms]
+  Passed ScmTests.GrpcTests.Availability_starts_with_my_capacities(course: "4164-R3", capacity: 4194) [15 ms]
+  Passed ScmTests.SoapTests.Wsdl_describes_the_operation_with_a_SOAP_1_1_binding [566 ms]
+  Passed ScmTests.RestTests.Invalid_body_is_400_on_create_and_update(json: "{\"teamId\":\"bad name!\",\"resourceId\":\"4164-R1"···) [78 ms]
+  Passed ScmTests.WebSocketTests.Bad_message_gets_an_error_and_the_connection_stays_open(message: "{\"action\":\"subscribe\",\"resourceId\":\"4164-R9"···, code: "RESOURCE_NOT_FOUND") [13 ms]
+  Passed ScmTests.GrpcTests.Availability_starts_with_my_capacities(course: "4164-R1", capacity: 4184) [4 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_every_REST_operation(reason: "expired") [69 ms]
+  Passed ScmTests.BusinessRuleTests.Update_cannot_create_a_duplicate_by_moving_course_or_changing_team [82 ms]
+  Passed ScmTests.RestTests.Invalid_body_is_400_on_create_and_update(json: "{\"teamId\":\"TEAM-A\",\"resourceId\":\"4164-R1\","···) [43 ms]
+  Passed ScmTests.WebSocketTests.Moving_to_another_course_notifies_both_courses [43 ms]
+  Passed ScmTests.GrpcTests.Invalid_requests_are_rejected_and_change_nothing [24 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_every_REST_operation(reason: "not a token") [50 ms]
+  Passed ScmTests.BusinessRuleTests.Second_active_enrolment_on_the_same_course_is_rejected(sameTeam: "team-a") [46 ms]
+  Passed ScmTests.RestTests.Invalid_body_is_400_on_create_and_update(json: "not json") [49 ms]
+  Passed ScmTests.SoapTests.Seats_service_down_is_a_server_fault [162 ms]
+  Passed ScmTests.WebSocketTests.Create_update_and_cancel_are_notified_on_one_open_connection [69 ms]
+  Passed ScmTests.BusinessRuleTests.Second_active_enrolment_on_the_same_course_is_rejected(sameTeam: "TEAM-A") [33 ms]
+  Passed ScmTests.SoapTests.Invalid_resource_id_is_a_SOAP_fault [10 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_every_REST_operation(reason: "wrong issuer") [52 ms]
+  Passed ScmTests.RestTests.Invalid_body_is_400_on_create_and_update(json: "{\"teamId\":\"TEAM-A\",\"resourceId\":\"4164-R1\","···) [69 ms]
+  Passed ScmTests.WebSocketTests.Other_courses_and_failed_requests_are_not_notified [77 ms]
+  Passed ScmTests.SoapTests.Soap_is_not_reachable_on_the_REST_port [8 ms]
+  Passed ScmTests.SecurityTests.Service_refuses_to_start_without_a_secret [29 ms]
+  Passed ScmTests.BusinessRuleTests.Update_to_the_limit_is_accepted_and_one_more_is_rejected [68 ms]
+  Passed ScmTests.RestTests.Invalid_body_is_400_on_create_and_update(json: "{\"resourceId\":\"4164-R1\",\"seats\":1}") [40 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_the_WebSocket_handshake(reason: "wrong signature") [9 ms]
+  Passed ScmTests.SoapTests.Response_shows_the_seats_taken_by_a_REST_enrolment [51 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_the_WebSocket_handshake(reason: "wrong audience") [7 ms]
+  Passed ScmTests.BusinessRuleTests.Same_team_on_another_course_and_another_team_on_the_same_course_are_accepted [38 ms]
+  Passed ScmTests.RestTests.Invalid_body_is_400_on_create_and_update(json: "{\"teamId\":\"TEAM-A\",\"seats\":1}") [46 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_the_WebSocket_handshake(reason: "expired") [6 ms]
+  Passed ScmTests.BusinessRuleTests.Create_with_exactly_the_limit_is_accepted [34 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_the_WebSocket_handshake(reason: "wrong issuer") [6 ms]
+  Passed ScmTests.RestTests.Invalid_body_is_400_on_create_and_update(json: "{\"teamId\":\"TEAM-A\",\"resourceId\":\"4164-R1\","···) [54 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_the_WebSocket_handshake(reason: "missing") [4 ms]
+  Passed ScmTests.SecurityTests.Bad_token_is_401_on_the_WebSocket_handshake(reason: "not a token") [4 ms]
+  Passed ScmTests.RestTests.Update_can_move_the_enrolment_to_another_course [25 ms]
+  Passed ScmTests.GrpcFailureTests.Create_update_and_cancel_are_503_and_change_nothing [1 s]
+  Passed ScmTests.RestTests.Config_has_my_assignment_values [15 ms]
+  Passed ScmTests.SecurityTests.Admin_can_put_and_delete [44 ms]
+  Passed ScmTests.RestTests.Delete_cancels_and_gives_the_seats_back_only_once [66 ms]
+  Passed ScmTests.SecurityTests.User_can_create_and_read_but_gets_403_on_put_delete_and_reset [53 ms]
+  Passed ScmTests.RestTests.Update_changes_the_seats(seats: 1, expectedRemaining: 4183) [27 ms]
+[xUnit.net 00:00:02.71]   Finished:    ScmTests
+  Passed ScmTests.RestTests.Update_changes_the_seats(seats: 4, expectedRemaining: 4180) [24 ms]
+  Passed ScmTests.RestTests.Unknown_course_is_404_on_create_and_update [28 ms]
+  Passed ScmTests.RestTests.Swagger_has_request_and_response_examples [125 ms]
+  Passed ScmTests.RestTests.Create_returns_201_with_location_and_takes_the_seats [37 ms]
+  Passed ScmTests.RestTests.Reset_restores_the_initial_data_in_both_services [23 ms]
+  Passed ScmTests.RestTests.Update_and_delete_return_404_for_an_unknown_id_and_409_after_cancel [25 ms]
+  Passed ScmTests.RestTests.Get_returns_the_enrolment_and_404_for_an_unknown_id [25 ms]
+
+Test Run Successful.
+Total tests: 65
+     Passed: 65
+ Total time: 3.0677 Seconds
+exit code: 0

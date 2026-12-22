@@ -12,6 +12,16 @@ Real runs, without Docker or Kubernetes, because that server has neither.
 | `linux/02-api-demo.log` | REST, security, SOAP and WebSocket against the two running services | 1, 3, 4, 5 |
 | `linux/03-pipeline-stops-on-failure.log` | A broken business rule stops the pipeline at the test stage | 6c |
 
+## Captured on the Mac, without Docker or Kubernetes
+
+Real runs on macOS. This Mac has the .NET 11 runtime, so the net10.0 build ran on it with `DOTNET_ROLL_FORWARD=Major`.
+
+| File | Shows | Task |
+| --- | --- | --- |
+| `mac-local/01-tests.log` | All 65 automated tests | 1 to 5, 7a |
+| `mac-local/02-api-demo.log` | REST, security, SOAP and WebSocket against the two running services | 1, 3, 4, 5 |
+| `mac-local/03-pipeline-stops-on-failure.log` | A broken business rule stops the pipeline at the test stage | 6c |
+
 ## Still to be captured on the demo computer (Mac)
 
 `scripts/mac-demo.sh` makes these files in `evidence/mac/`. Until a file exists, that evidence is **missing**.
