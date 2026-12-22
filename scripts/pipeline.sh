@@ -77,7 +77,7 @@ finish() {
 
 main() {
   trap finish EXIT
-  WORK=$(mktemp -d)
+  WORK=$(cd "$(mktemp -d)" && pwd -P) # real path: on macOS the temp folder is a link and the build fails
   echo "Pipeline $VERSION | commit $COMMIT | $(date -u +%Y-%m-%dT%H:%M:%SZ) | $(uname -sm)"
   echo "Tools: dotnet $(dotnet --version) | $(docker --version 2>/dev/null || echo 'no docker') | $(kind --version 2>/dev/null || echo 'no kind') | kubectl $(kubectl version --client 2>/dev/null | head -1 || true)"
   [ -z "$(git status --porcelain)" ] || echo "Note: files that are not committed are NOT part of this run."
