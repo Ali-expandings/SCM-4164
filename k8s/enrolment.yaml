@@ -1,0 +1,66 @@
+# Service A. IMAGE_TAG is replaced by scripts/pipeline.sh.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enrolment-service
+  namespace: scm-4164
+spec:
+  replicas: 1 # the data is in memory, so there must be only one
+  selector:
+    matchLabels: { app: enrolment-service }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels: { app: enrolment-service }
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: enrolment-service
+          image: enrolment-service-4164:IMAGE_TAG
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: HTTP_PORT, value: "8080" }
+            - { name: SOAP_PORT, value: "8081" }
+            - { name: SEATS_SERVICE_URL, value: "http://seats-service:5001" } # DNS name of the other Service
+            - name: JWT_KEY
+              valueFrom:
+                secretKeyRef: { name: enrolment-secret, key: JWT_KEY }
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: soap, containerPort: 8081 }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false }
+---
+# REST + WebSocket
+apiVersion: v1
+kind: Service
+metadata:
+  name: enrolment-service
+  namespace: scm-4164
+spec:
+  type: ClusterIP
+  selector: { app: enrolment-service }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+# SOAP has its own internal Service, so it is never opened together with REST.
+apiVersion: v1
+kind: Service
+metadata:
+  name: enrolment-soap-internal
+  namespace: scm-4164
+spec:
+  type: ClusterIP
+  selector: { app: enrolment-service }
+  ports:
+    - { name: soap, port: 8081, targetPort: soap }

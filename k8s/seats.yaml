@@ -1,0 +1,48 @@
+# Service B. IMAGE_TAG is replaced by scripts/pipeline.sh.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seats-service
+  namespace: scm-4164
+spec:
+  replicas: 1 # the data is in memory, so there must be only one
+  selector:
+    matchLabels: { app: seats-service }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } # start the new pod first, then stop the old one
+  template:
+    metadata:
+      labels: { app: seats-service }
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: seats-service
+          image: seats-service-4164:IMAGE_TAG
+          imagePullPolicy: IfNotPresent # loaded into kind, not downloaded
+          env:
+            - { name: GRPC_PORT, value: "5001" }
+          ports:
+            - { name: grpc, containerPort: 5001 }
+          readinessProbe:
+            grpc: { port: 5001 }
+            periodSeconds: 3
+          livenessProbe:
+            grpc: { port: 5001 }
+            initialDelaySeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false }
+---
+# ClusterIP: reachable only inside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: seats-service
+  namespace: scm-4164
+spec:
+  type: ClusterIP
+  selector: { app: seats-service }
+  ports:
+    - { name: grpc, port: 5001, targetPort: grpc }
