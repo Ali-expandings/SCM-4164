@@ -46,6 +46,9 @@ public static class EnrolmentApp
         // Typed client generated from protos/seats.proto. The address is given at runtime.
         builder.Services.AddGrpcClient<Seats.V1.Seats.SeatsClient>(o =>
             o.Address = new Uri(config["SEATS_SERVICE_URL"] ?? "http://localhost:5001"))
+            // Give up on one connection attempt after a second. Without this limit an attempt that started while
+            // the Seats pod was gone can hang for minutes, and every request fails until it ends.
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(1) })
             // After a failure try to reconnect every half second (the default wait grows up to 2 minutes).
             .ConfigureChannel(o =>
             {
